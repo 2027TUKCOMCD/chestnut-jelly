@@ -1,0 +1,66 @@
+[tools]
+java = "temurin-21"
+node = "24"
+pnpm = "12"
+ruff = "0.17"
+ty = "1.4"
+uv = "0.13.14"
+
+[tasks.setup]
+run = "uv sync --locked --all-extras"
+
+[tasks.dev]
+description = "로컬 운용 HTTPS 백엔드 실행 (lifelog DB)"
+run = "uv run --locked --isolated --no-dev python backend/run.py"
+
+[tasks.demo]
+description = "데모·문서 모드 HTTPS 백엔드 실행 (lifelog_demo DB)"
+run = "LIFELOG_API_DOCS=1 uv run --locked --isolated --no-dev python backend/run.py"
+
+[tasks.build]
+description = "Android 디버그 빌드"
+dir = "android"
+run = "./gradlew :app:assembleDebug"
+
+[tasks.lint]
+run = [
+  "uv run --locked --all-extras ruff check backend research/baseline research/experiments",
+  "uv run --locked --all-extras ty check backend research/baseline research/experiments",
+]
+
+[tasks.test]
+run = [
+  "uv run --locked --all-extras python -m unittest discover -s backend",
+  "uv run --locked --all-extras python -m unittest discover -s research/baseline",
+  "uv run --locked --all-extras python -m unittest discover -s research/experiments",
+]
+
+[tasks."test:android"]
+dir = "android"
+run = "./gradlew :app:testDebugUnitTest"
+
+[tasks."test:ios"]
+run = "swift test --package-path ios --scratch-path .build/swift-tests"
+
+[tasks."api:export"]
+description = "OpenAPI 스키마 내보내기"
+run = "uv run --locked --all-extras python backend/export_openapi.py"
+
+[tasks."api:check"]
+description = "OpenAPI 스키마 일치 확인"
+run = "uv run --locked --all-extras python backend/export_openapi.py --check"
+
+[tasks.docs]
+run = "uvx rumdl@0.4.2 check ."
+
+[tasks.check]
+description = "기본 검사"
+run = [{ task = "lint" }, { task = "test" }, { task = "api:check" }, { task = "docs" }]
+
+[tasks.backlog]
+description = "Backlog.md 작업 관리"
+run = "pnpm --package groma.md@1.0.0 --package backlog.md@2.0.0 dlx backlog"
+
+[tasks.groma]
+description = "Groma 아키텍처 지도"
+run = "pnpm --package groma.md@1.0.0 --package backlog.md@2.0.0 dlx groma"

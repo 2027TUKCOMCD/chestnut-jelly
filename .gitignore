@@ -1,0 +1,28 @@
+# 외부 참고자료 (별도 Git 저장소)
+/references/
+
+# 비공개 데이터 · 실행 파일
+/data/
+/research/data/
+.local/
+
+# 환경 변수 · 키 · 서명 파일
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p8
+*.p12
+*.mobileprovision
+
+# PostgreSQL 백업
+*.dump
+*.sql.gz
+
+# Python · Xcode · macOS
+/.venv/
+__pycache__/
+/.build/
+xcuserdata/
+.DS_Store
